@@ -36,7 +36,7 @@ index 8972a6c..1f69991 100644
  
  DESC_PUBLIC="openstack-keystone"
 +SERVICE="$DESC_PUBLIC.service"
-+SERVICE_CPUSHARES=512
++SERVICE_CPUWEIGHT=50
 +SERVICE_DESC="OpenStack Keystone"
  
  PIDFILE_PUBLIC="/var/run/$DESC_PUBLIC.pid"
@@ -49,7 +49,7 @@ index 8972a6c..1f69991 100644
 -        --make-pidfile --exec ${PYTHON} -- ${EXEC} --bind ${BIND_PUBLIC} \
 +    systemd-run --collect --unit=$SERVICE --slice-inherit \
 +        -p Description="${SERVICE_DESC}" \
-+        -p CPUShares=${SERVICE_CPUSHARES} -p PIDFile=${PIDFILE_PUBLIC} \
++        -p CPUWeight=${SERVICE_CPUWEIGHT} -p PIDFile=${PIDFILE_PUBLIC} \
 +        ${EXEC} --pid ${PIDFILE_PUBLIC} --bind ${BIND_PUBLIC} \
          --worker-class ${WORKER} --workers ${TIS_WORKERS} --threads ${THREADS} \
          --timeout ${TIMEOUT} --max-requests ${MAX_REQUESTS} \
