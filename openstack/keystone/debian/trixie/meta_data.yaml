@@ -1,7 +1,8 @@
 ---
 debname: keystone
-debver: 27.0.0-3+deb13u5
-archive: https://snapshot.debian.org/archive/debian/20260925T082640Z/pool/main/k/keystone/
+debver: 27.0.0-3+deb13u6
+archive: https://snapshot.debian.org/archive/debian-security/20261116T082553Z/pool/updates/main/k/keystone/
+dsc_sha256: d8dad5550b5254809599adfb16330f07d124d9b92e5fa6ab28ab4602fb6a9ec7
 revision:
   dist: $STX_DIST
   GITREVCOUNT:
