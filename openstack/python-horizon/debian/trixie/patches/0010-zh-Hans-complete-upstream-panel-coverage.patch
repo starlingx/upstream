@@ -28,35 +28,35 @@ until a native-language review approves them.
 
 Signed-off-by: Felipe Vasconcelos <Felipe.Vasconcelos@windriver.com>
 ---
- horizon/locale/zh_Hans/LC_MESSAGES/djangojs.po             |  10 ++++++++++
- horizon/locale/zh_Hans/LC_MESSAGES/django.po               |  21 +++++++++++++++++++++
- openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po   | 151 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po |   1 -
- openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po        |  16 ++++++++++++++++
- 5 files changed, 198 insertions(+), 1 deletion(-)
+ horizon/locale/zh_Hans/LC_MESSAGES/django.po               |  25 +++++++-
+ horizon/locale/zh_Hans/LC_MESSAGES/djangojs.po             |  10 ++++
+ openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po        |  16 +++++
+ openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po   | 169 ++++++++++++++++++++++++++++++++++++++++++++++++++---
+ openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po |   5 +-
+ 5 files changed, 211 insertions(+), 14 deletions(-)
 
-diff --git a/horizon/locale/zh_Hans/LC_MESSAGES/djangojs.po b/horizon/locale/zh_Hans/LC_MESSAGES/djangojs.po
-index db6578e..93c8a8f 100644
---- a/horizon/locale/zh_Hans/LC_MESSAGES/djangojs.po
-+++ b/horizon/locale/zh_Hans/LC_MESSAGES/djangojs.po
-@@ -499,3 +499,13 @@ msgstr "{$viewValue$} 不是 {$schema.multipleOf$} 的倍数"
- 
- msgid "{$viewValue$} is not a valid number"
- msgstr "{$viewValue$} 不是一个有效数字"
-+
-+msgid "This action cannot be undone."
-+msgstr "这个动作不能撤消。"
-+
-+#, python-format
-+msgid "You have selected: %s."
-+msgstr "您已选择了 %s。"
-+
-+msgid "Failed to auto refresh page, retrying on next interval."
-+msgstr "自动刷新页面失败，将在下一个刷新周期重试。"
 diff --git a/horizon/locale/zh_Hans/LC_MESSAGES/django.po b/horizon/locale/zh_Hans/LC_MESSAGES/django.po
-index de4efd1..21c0694 100644
+index de4efd1..a5ba728 100644
 --- a/horizon/locale/zh_Hans/LC_MESSAGES/django.po
 +++ b/horizon/locale/zh_Hans/LC_MESSAGES/django.po
+@@ -100,7 +100,7 @@ msgid "A %(resource)s with the name \"%(name)s\" already exists."
+ msgstr "已经存在名为 \"%(name)s\" 的 %(resource)s。"
+ 
+ msgid "Actions"
+-msgstr "动作"
++msgstr "操作"
+ 
+ msgid "Active Instances:"
+ msgstr "运行的实例："
+@@ -362,7 +362,7 @@ msgid "This Period's VCPU-Hours:"
+ msgstr "周期内VCPU-小时数："
+ 
+ msgid "This action cannot be undone."
+-msgstr "这个动作不能撤消。"
++msgstr "此操作无法撤销。"
+ 
+ #, python-format
+ msgid "Unable to %(action)s: %(objs)s"
 @@ -410,3 +410,24 @@ msgstr "您已选择了 [[selection]]。 "
  
  msgid "to"
@@ -82,10 +82,119 @@ index de4efd1..21c0694 100644
 +
 +msgid "Last&nbsp;&raquo;&raquo;"
 +msgstr "末页&nbsp;&raquo;&raquo;"
+diff --git a/horizon/locale/zh_Hans/LC_MESSAGES/djangojs.po b/horizon/locale/zh_Hans/LC_MESSAGES/djangojs.po
+index db6578e..5afb726 100644
+--- a/horizon/locale/zh_Hans/LC_MESSAGES/djangojs.po
++++ b/horizon/locale/zh_Hans/LC_MESSAGES/djangojs.po
+@@ -499,3 +499,13 @@ msgstr "{$viewValue$} 不是 {$schema.multipleOf$} 的倍数"
+ 
+ msgid "{$viewValue$} is not a valid number"
+ msgstr "{$viewValue$} 不是一个有效数字"
++
++msgid "This action cannot be undone."
++msgstr "此操作无法撤销。"
++
++#, python-format
++msgid "You have selected: %s."
++msgstr "您已选择了 %s。"
++
++msgid "Failed to auto refresh page, retrying on next interval."
++msgstr "自动刷新页面失败，将在下一个刷新周期重试。"
+diff --git a/openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po b/openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po
+index 62fd788..881a362 100644
+--- a/openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po
++++ b/openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po
+@@ -117,3 +117,19 @@ msgstr "您没有任何授权的项目或者域。"
+ 
+ msgid "Your password has expired. Please set a new password."
+ msgstr "您的密码已过期。请设置一个新密码。"
++
++msgid "Passcode"
++msgstr "验证码"
++
++msgid "Authentication via TOTP is required."
++msgstr "需要通过 TOTP 进行认证。"
++
++msgid "Cookies may be turned off. Make sure cookies are enabled and try again."
++msgstr "Cookie 可能已被关闭。请确保已启用 Cookie，然后重试。"
++
++#, python-format
++msgid "System switch failed for user \"%(username)s\"."
++msgstr "用户 \"%(username)s\" 切换到系统范围失败。"
++
++msgid "Switch to system scope successful."
++msgstr "已成功切换到系统范围。"
 diff --git a/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po b/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po
-index c3dfff4..0f3471d 100644
+index c3dfff4..cbfc7b4 100644
 --- a/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po
 +++ b/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po
+@@ -302,7 +302,7 @@ msgid "Accept Volume Transfer"
+ msgstr "接受卷转让"
+ 
+ msgid "Action"
+-msgstr "动作"
++msgstr "操作"
+ 
+ msgid "Action Log"
+ msgstr "操作日志"
+@@ -4411,7 +4411,7 @@ msgstr "物理网络:"
+ msgid ""
+ "Please capture the application credential ID and secret in order to provide "
+ "them to your application."
+-msgstr "请记录下应用程序凭证 ID 和密码，以供您的应用程序使用。"
++msgstr "请记录下应用程序凭证 ID 和密钥，以供您的应用程序使用。"
+ 
+ msgid "Please note: "
+ msgstr "请注意："
+@@ -5122,7 +5122,7 @@ msgid "Scheduling"
+ msgstr "调度"
+ 
+ msgid "Secret"
+-msgstr "秘密"
++msgstr "密钥"
+ 
+ msgid "Security Group"
+ msgstr "安全组"
+@@ -5973,8 +5973,8 @@ msgid ""
+ "page, so you must capture it now or download it. If you lose this secret, "
+ "you must generate a new application credential."
+ msgstr ""
+-"在关闭本页面后，应用程序凭证密码将不再可见，因此您必须记录或下载它。如果您丢"
+-"失了密码，则需要创建一个新的应用程序凭证。"
++"在关闭本页面后，应用程序凭证密钥将不再可见，因此您必须记录或下载它。如果您丢"
++"失了密钥，则需要创建一个新的应用程序凭证。"
+ 
+ msgid ""
+ "The application credential will be created for the currently selected "
+@@ -6147,7 +6147,7 @@ msgid "There was a problem loading the namespace: %s."
+ msgstr "命名空间加载时出错：%s。"
+ 
+ msgid "This action cannot be undone."
+-msgstr "这个动作不能撤消。"
++msgstr "此操作无法撤销。"
+ 
+ msgid ""
+ "This action cannot be undone. Current EC2 credentials will be deleted and "
+@@ -8064,8 +8064,8 @@ msgid ""
+ "currently logged into. Please switch to another domain with administrative "
+ "privileges or remove the administrative role manually via the CLI."
+ msgstr ""
+-"您无法撤消您目前登录到的域中的管理员权限。请切换到另外的域并使用管理员权限，"
+-"或者通过CLI手动删除管理员角色."
++"您无法撤销您目前登录到的域中的管理员权限。请切换到另外的域并使用管理员权限，"
++"或者通过 CLI 手动删除管理员角色。"
+ 
+ msgid ""
+ "You cannot revoke your administrative privileges from the project you are "
+@@ -8099,7 +8099,7 @@ msgstr "在重建实例时您可以选择设定密码。"
+ msgid ""
+ "You may reset the gateway later by using the set gateway action, but the "
+ "gateway IP may change."
+-msgstr "您可以通过使用网关配置动作稍后重置网关，但网关IP可能改变。"
++msgstr "您可以通过使用网关配置操作稍后重置网关，但网关IP可能改变。"
+ 
+ msgid "You may update the editable properties of the RBAC policy here."
+ msgstr "可以在这里更新可被编辑的 RBAC 策略属性。"
 @@ -8191,3 +8191,154 @@ msgstr "启动"
  
  msgid "yes"
@@ -173,7 +282,7 @@ index c3dfff4..0f3471d 100644
 +"for you. Once your application credential is created, the secret will be "
 +"revealed once. If you lose the secret, you will have to generate a new "
 +"application credential."
-+msgstr "<b>密码</b>：您可以提供自己的密码，或由系统为您生成一个。应用程序凭证创建后，密码仅显示一次。如果您丢失了该密码，则必须创建新的应用程序凭证。"
++msgstr "<b>密钥</b>：您可以提供自己的密钥，或由系统为您生成一个。应用程序凭证创建后，该密钥仅显示一次。如果您丢失了该密钥，则必须创建新的应用程序凭证。"
 +
 +msgid ""
 +"<b>Expiration Date/Time</b>: You may give the application credential an "
@@ -242,9 +351,27 @@ index c3dfff4..0f3471d 100644
 +msgid "Systems:"
 +msgstr "系统："
 diff --git a/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po b/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po
-index 3266f71..9fcdc60 100644
+index 3266f71..40b6abc 100644
 --- a/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po
 +++ b/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po
+@@ -242,7 +242,7 @@ msgid "Action"
+ msgstr "操作"
+ 
+ msgid "Actions"
+-msgstr "动作"
++msgstr "操作"
+ 
+ msgid "Active"
+ msgstr "运行中"
+@@ -705,7 +705,7 @@ msgid ""
+ "<samp>cloud-init</samp> inside a guest operating system, you can use a "
+ "custom script to get a public key and add it to the user account."
+ msgstr ""
+-"当实例启动时，自定义脚本被绑定到实例执行特定的动作。比如，如果您无法在客户机"
++"当实例启动时，自定义脚本被绑定到实例执行特定的操作。比如，如果您无法在客户机"
+ "操作系统内安装<samp>cloud-init</samp>，您可以使用自定义脚本获取一个公钥并把它"
+ "添加到用户账户中。"
+ 
 @@ -2193,7 +2193,6 @@ msgstr "版本号"
  msgid "Right"
  msgstr "右"
@@ -253,30 +380,6 @@ index 3266f71..9fcdc60 100644
  msgid "Role"
  msgid_plural "Roles"
  msgstr[0] "角色"
-diff --git a/openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po b/openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po
-index 62fd788..881a362 100644
---- a/openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po
-+++ b/openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po
-@@ -117,3 +117,19 @@ msgstr "您没有任何授权的项目或者域。"
- 
- msgid "Your password has expired. Please set a new password."
- msgstr "您的密码已过期。请设置一个新密码。"
-+
-+msgid "Passcode"
-+msgstr "验证码"
-+
-+msgid "Authentication via TOTP is required."
-+msgstr "需要通过 TOTP 进行认证。"
-+
-+msgid "Cookies may be turned off. Make sure cookies are enabled and try again."
-+msgstr "Cookie 可能已被关闭。请确保已启用 Cookie，然后重试。"
-+
-+#, python-format
-+msgid "System switch failed for user \"%(username)s\"."
-+msgstr "用户 \"%(username)s\" 切换到系统范围失败。"
-+
-+msgid "Switch to system scope successful."
-+msgstr "已成功切换到系统范围。"
 -- 
 2.43.0
 
