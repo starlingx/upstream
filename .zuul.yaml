@@ -17,13 +17,17 @@
 
 - job:
     name: stx-upstream-tox-pep8
-    parent: openstack-tox-pep8
-    nodeset: debian-bullseye
+    parent: tox
+    nodeset: debian-trixie-8GB
+    vars:
+      tox_envlist: pep8
 
 - job:
     name: stx-upstream-tox-linters
-    parent: openstack-tox-linters
-    nodeset: debian-bullseye
+    parent: tox
+    nodeset: debian-trixie-8GB
+    vars:
+      tox_envlist: linters
 
 - job:
     name: stx-upstream-upload-git-mirror
