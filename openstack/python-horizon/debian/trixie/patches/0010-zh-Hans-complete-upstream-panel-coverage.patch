@@ -15,6 +15,13 @@ auto-refresh failure notice and the protected-object delete error),
 plus upstream strings on platform screens that the 25.3.0 catalogs
 lack (system-scope context menu, user-credential delete actions,
 locked-password message, TOTP form title, numbered pagination).
+Also correct two mistranslations flagged in native review: "Sign In"
+(登入 -> 登录) and the Unregister/Unregistered Identity Provider labels
+(不能注册身份提供者 -> 注销身份提供商 / 已注销身份提供商).
+Follow-up from native-language review: normalize 凭据 to 凭证 for
+credentials, 你 to 您 in the delete-confirmation dialogs, "API Access"
+to API 访问, and add a space between CJK text and the Latin ID and API
+terms.
 Also un-fuzzy the Role/Roles plural so the AngularJS Roles panel title
 renders with upstream's own existing translation.
 
@@ -28,15 +35,15 @@ until a native-language review approves them.
 
 Signed-off-by: Felipe Vasconcelos <Felipe.Vasconcelos@windriver.com>
 ---
- horizon/locale/zh_Hans/LC_MESSAGES/django.po               |  25 +++++++-
+ horizon/locale/zh_Hans/LC_MESSAGES/django.po               |  27 ++++++++-
  horizon/locale/zh_Hans/LC_MESSAGES/djangojs.po             |  10 ++++
- openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po        |  16 +++++
- openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po   | 169 ++++++++++++++++++++++++++++++++++++++++++++++++++---
- openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po |   5 +-
- 5 files changed, 211 insertions(+), 14 deletions(-)
+ openstack_auth/locale/zh_Hans/LC_MESSAGES/django.po        |  16 ++++++
+ openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po   | 213 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++----------
+ openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po |  15 +++--
+ 5 files changed, 239 insertions(+), 42 deletions(-)
 
 diff --git a/horizon/locale/zh_Hans/LC_MESSAGES/django.po b/horizon/locale/zh_Hans/LC_MESSAGES/django.po
-index de4efd1..a5ba728 100644
+index de4efd1..0ea4663 100644
 --- a/horizon/locale/zh_Hans/LC_MESSAGES/django.po
 +++ b/horizon/locale/zh_Hans/LC_MESSAGES/django.po
 @@ -100,7 +100,7 @@ msgid "A %(resource)s with the name \"%(name)s\" already exists."
@@ -48,6 +55,15 @@ index de4efd1..a5ba728 100644
  
  msgid "Active Instances:"
  msgstr "运行的实例："
+@@ -317,7 +317,7 @@ msgid_plural "Sell Puppies"
+ msgstr[0] "Sell Puppy"
+ 
+ msgid "Sign In"
+-msgstr "登入"
++msgstr "登录"
+ 
+ #. Translators: test code, don't really have to translate
+ msgid "Sold Puppy"
 @@ -362,7 +362,7 @@ msgid "This Period's VCPU-Hours:"
  msgstr "周期内VCPU-小时数："
  
@@ -125,9 +141,18 @@ index 62fd788..881a362 100644
 +msgid "Switch to system scope successful."
 +msgstr "已成功切换到系统范围。"
 diff --git a/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po b/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po
-index c3dfff4..cbfc7b4 100644
+index c3dfff4..4ffcea3 100644
 --- a/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po
 +++ b/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/django.po
+@@ -287,7 +287,7 @@ msgid "AMI - Amazon Machine Image"
+ msgstr "AMI - Amazon  Machine 镜像"
+ 
+ msgid "API Access"
+-msgstr "访问API"
++msgstr "API 访问"
+ 
+ msgid "API Endpoints"
+ msgstr "API端点"
 @@ -302,7 +302,7 @@ msgid "Accept Volume Transfer"
  msgstr "接受卷转让"
  
@@ -137,6 +162,37 @@ index c3dfff4..cbfc7b4 100644
  
  msgid "Action Log"
  msgstr "操作日志"
+@@ -2017,7 +2017,7 @@ msgid "Domain Groups"
+ msgstr "域组"
+ 
+ msgid "Domain ID"
+-msgstr "域ID"
++msgstr "域 ID"
+ 
+ msgid "Domain Information"
+ msgstr "域信息"
+@@ -2880,10 +2880,10 @@ msgid "Group \"%s\" was successfully created."
+ msgstr "组 \"%s\" 已经成功创建。"
+ 
+ msgid "Group ID"
+-msgstr "组ID"
++msgstr "组 ID"
+ 
+ msgid "Group ID ="
+-msgstr "组ID="
++msgstr "组 ID="
+ 
+ msgid "Group Information"
+ msgstr "组信息"
+@@ -4245,7 +4245,7 @@ msgstr "卷数量"
+ msgid ""
+ "Number of items to show per page (applies to the pages that have API "
+ "supported pagination, Max Value: %s)"
+-msgstr "每页显示的条目数（应用到API支持分页的页面，最大值： %s）"
++msgstr "每页显示的条目数（应用到支持分页的 API 页面，最大值：%s）"
+ 
+ msgid "Number of log lines to be shown per instance"
+ msgstr "每个实例所显示的日志行数"
 @@ -4411,7 +4411,7 @@ msgstr "物理网络:"
  msgid ""
  "Please capture the application credential ID and secret in order to provide "
@@ -146,7 +202,33 @@ index c3dfff4..cbfc7b4 100644
  
  msgid "Please note: "
  msgstr "请注意："
-@@ -5122,7 +5122,7 @@ msgid "Scheduling"
+@@ -4501,13 +4501,13 @@ msgid "Project Groups"
+ msgstr "项目组"
+ 
+ msgid "Project ID"
+-msgstr "项目ID"
++msgstr "项目 ID"
+ 
+ msgid "Project ID ="
+-msgstr "项目ID="
++msgstr "项目 ID="
+ 
+ msgid "Project ID:"
+-msgstr "项目ID："
++msgstr "项目 ID："
+ 
+ msgid "Project Information"
+ msgstr "项目信息"
+@@ -4735,7 +4735,7 @@ msgid "Rebuilding instance %s."
+ msgstr "重建实例  %s。"
+ 
+ msgid "Recreate EC2 Credentials"
+-msgstr "重新创建EC2凭据"
++msgstr "重新创建 EC2 凭证"
+ 
+ #, python-format
+ msgid "Regenerate and download Key Pair &quot;%(keypair_name)s&quot;"
+@@ -5122,13 +5122,13 @@ msgid "Scheduling"
  msgstr "调度"
  
  msgid "Secret"
@@ -155,6 +237,22 @@ index c3dfff4..cbfc7b4 100644
  
  msgid "Security Group"
  msgstr "安全组"
+ 
+ msgid "Security Group ID"
+-msgstr "安全组ID"
++msgstr "安全组 ID"
+ 
+ msgid "Security Group Rules"
+ msgstr "安全组规则"
+@@ -5735,7 +5735,7 @@ msgid "Successfully modified QoS Spec consumer."
+ msgstr "成功更改QoS规格消费者。"
+ 
+ msgid "Successfully recreated ec2 credentials."
+-msgstr "重新创建EC2凭据成功。"
++msgstr "重新创建 EC2 凭证成功。"
+ 
+ msgid "Successfully rescued instance"
+ msgstr "云主机成功进入救援模式"
 @@ -5973,8 +5973,8 @@ msgid ""
  "page, so you must capture it now or download it. If you lose this secret, "
  "you must generate a new application credential."
@@ -166,7 +264,7 @@ index c3dfff4..cbfc7b4 100644
  
  msgid ""
  "The application credential will be created for the currently selected "
-@@ -6147,7 +6147,7 @@ msgid "There was a problem loading the namespace: %s."
+@@ -6147,12 +6147,12 @@ msgid "There was a problem loading the namespace: %s."
  msgstr "命名空间加载时出错：%s。"
  
  msgid "This action cannot be undone."
@@ -175,6 +273,91 @@ index c3dfff4..cbfc7b4 100644
  
  msgid ""
  "This action cannot be undone. Current EC2 credentials will be deleted and "
+ "not recoverable."
+-msgstr "该操作无法撤销（undo），当前EC2凭据将被删除且无法恢复。"
++msgstr "此操作无法撤销，当前 EC2 凭证将被删除且无法恢复。"
+ 
+ msgid ""
+ "This action will unassign all volumes that are currently contained in this "
+@@ -6597,7 +6597,7 @@ msgid "Unable to extend volume."
+ msgstr "无法扩展卷"
+ 
+ msgid "Unable to fetch EC2 credentials."
+-msgstr "无法获得 EC2 凭据。"
++msgstr "无法获取 EC2 凭证。"
+ 
+ msgid "Unable to fetch snapshot"
+ msgstr "无法获取快照"
+@@ -6609,7 +6609,7 @@ msgid "Unable to find default role."
+ msgstr "无法获取默认角色"
+ 
+ msgid "Unable to get EC2 credentials"
+-msgstr "无法获取EC2凭据"
++msgstr "无法获取 EC2 凭证"
+ 
+ #, python-format
+ msgid "Unable to get MKS console for instance \"%s\"."
+@@ -6663,7 +6663,7 @@ msgid "Unable to get nova services list."
+ msgstr "无法查询nova服务列表。"
+ 
+ msgid "Unable to get openrc credentials"
+-msgstr "无法获取openrc凭据"
++msgstr "无法获取 openrc 凭证"
+ 
+ #, python-format
+ msgid "Unable to get subnet \"%s\""
+@@ -6737,10 +6737,10 @@ msgid "Unable to rebuild instance."
+ msgstr "无法重建实例。"
+ 
+ msgid "Unable to recreate ec2 credentials. Failed to create ec2 credentials."
+-msgstr "无法重新创建EC2凭据，创建EC2凭据失败。"
++msgstr "无法重新创建 EC2 凭证，创建 EC2 凭证失败。"
+ 
+ msgid "Unable to recreate ec2 credentials. Failed to delete ec2 credentials."
+-msgstr "无法重新创建EC2凭据，删除EC2凭据失败。"
++msgstr "无法重新创建 EC2 凭证，删除 EC2 凭证失败。"
+ 
+ msgid "Unable to register identity provider."
+ msgstr "无法注册身份提供者（identity provider）"
+@@ -7462,11 +7462,11 @@ msgstr "取消暂停"
+ 
+ msgid "Unregister Identity Provider"
+ msgid_plural "Unregister Identity Providers"
+-msgstr[0] "不能注册身份提供者"
++msgstr[0] "注销身份提供商"
+ 
+ msgid "Unregistered Identity Provider"
+ msgid_plural "Unregistered Identity Providers"
+-msgstr[0] "不能注册身份提供者"
++msgstr[0] "已注销身份提供商"
+ 
+ msgctxt "Action log of an instance"
+ msgid "Unrescue"
+@@ -7696,13 +7696,13 @@ msgid "User \"%s\" was successfully created."
+ msgstr "用户 \"%s\" 成功创建。"
+ 
+ msgid "User Credentials Details"
+-msgstr "用户凭据详情"
++msgstr "用户凭证详情"
+ 
+ msgid "User Details"
+ msgstr "用户详情"
+ 
+ msgid "User ID"
+-msgstr "用户ID"
++msgstr "用户 ID"
+ 
+ msgid "User ID ="
+ msgstr "用户 ID="
+@@ -7779,7 +7779,7 @@ msgid "Version: %(version_info)s"
+ msgstr "版本：%(version_info)s"
+ 
+ msgid "View Credentials"
+-msgstr "查看凭据"
++msgstr "查看凭证"
+ 
+ msgid "View Extra Specs"
+ msgstr "查看扩展规格"
 @@ -8064,8 +8064,8 @@ msgid ""
  "currently logged into. Please switch to another domain with administrative "
  "privileges or remove the administrative role manually via the CLI."
@@ -351,7 +534,7 @@ index c3dfff4..cbfc7b4 100644
 +msgid "Systems:"
 +msgstr "系统："
 diff --git a/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po b/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po
-index 3266f71..40b6abc 100644
+index 3266f71..c4ef582 100644
 --- a/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po
 +++ b/openstack_dashboard/locale/zh_Hans/LC_MESSAGES/djangojs.po
 @@ -242,7 +242,7 @@ msgid "Action"
@@ -372,6 +555,24 @@ index 3266f71..40b6abc 100644
  "操作系统内安装<samp>cloud-init</samp>，您可以使用自定义脚本获取一个公钥并把它"
  "添加到用户账户中。"
  
+@@ -1008,7 +1008,7 @@ msgid "Domain %s was successfully created."
+ msgstr "域 %s 已被成功创建。"
+ 
+ msgid "Domain ID"
+-msgstr "域ID"
++msgstr "域 ID"
+ 
+ msgid "Domain Id"
+ msgstr "域 ID"
+@@ -2100,7 +2100,7 @@ msgid_plural "Projects"
+ msgstr[0] "项目"
+ 
+ msgid "Project ID"
+-msgstr "项目ID"
++msgstr "项目 ID"
+ 
+ msgid ""
+ "Project networks are created by users.\n"
 @@ -2193,7 +2193,6 @@ msgstr "版本号"
  msgid "Right"
  msgstr "右"
@@ -380,6 +581,33 @@ index 3266f71..40b6abc 100644
  msgid "Role"
  msgid_plural "Roles"
  msgstr[0] "角色"
+@@ -3492,7 +3491,7 @@ msgid "User %s was successfully updated."
+ msgstr "用户 %s 已被成功更新。"
+ 
+ msgid "User ID"
+-msgstr "用户ID"
++msgstr "用户 ID"
+ 
+ msgid "User Name"
+ msgstr "用户名"
+@@ -3725,7 +3724,7 @@ msgstr[0] "您已经选定了“%s”。删除服务器组的操作无法恢复
+ #, python-format
+ msgid "You have selected \"%s\". Deleted Trunk is not recoverable."
+ msgid_plural "You have selected \"%s\". Deleted Trunks are not recoverable."
+-msgstr[0] "你已经选定了“%s”。删除中继的操作无法恢复。"
++msgstr[0] "您已经选定了“%s”。删除中继的操作无法恢复。"
+ 
+ #, python-format
+ msgid "You have selected \"%s\". Deleted domain is not recoverable."
+@@ -3760,7 +3759,7 @@ msgstr[0] "您选择了 \"%s\"。删除的策略将无法恢复。"
+ #, python-format
+ msgid "You have selected \"%s\". Deleted role is not recoverable."
+ msgid_plural "You have selected \"%s\". Deleted roles are not recoverable."
+-msgstr[0] "你已经选定了“%s”。删除角色的操作无法恢复。"
++msgstr[0] "您已经选定了“%s”。删除角色的操作无法恢复。"
+ 
+ #, python-format
+ msgid "You have selected \"%s\". Deleted user is not recoverable."
 -- 
 2.43.0
 
