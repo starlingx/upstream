@@ -1,1 +1,2 @@
 0001-Store-secret-data-in-ascii-format-in-DB.patch
+0002-Re-wrap-project-KEKs-stored-as-ASCII-text.patch

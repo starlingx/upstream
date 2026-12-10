@@ -1,4 +1,4 @@
-From e0fdf759a76ad9cdc6fde0bddcccd2415e2cbf19 Mon Sep 17 00:00:00 2001
+From a36ead7cb252788d2d8aff2f3da5d1e328a67d88 Mon Sep 17 00:00:00 2001
 From: Charles Short <charles.short@windriver.com>
 Date: Mon, 22 Nov 2021 14:46:16 +0000
 Subject: [PATCH 1/3] Remove dbconfig and openstack-pkg-tools config
@@ -12,17 +12,18 @@ Task: 44026
 
 Signed-off-by: Charles Short <charles.short@windriver.com>
 ---
- debian/barbican-api.config.in      | 12 ------
- debian/barbican-api.postinst.in    | 17 --------
- debian/barbican-common.config.in   | 17 --------
+ debian/barbican-api.config.in      | 12 -------
+ debian/barbican-api.postinst.in    | 17 ---------
+ debian/barbican-common.config.in   | 17 ---------
  debian/barbican-common.install     |  3 ++
- debian/barbican-common.posinst     | 28 ++++++++++++++
- debian/barbican-common.postinst.in | 46 ----------------------
- debian/barbican-common.postrm      | 14 +++++++
- debian/barbican-common.postrm.in   | 25 ------------
+ debian/barbican-common.posinst     | 28 +++++++++++++++
+ debian/barbican-common.postinst.in | 44 -----------------------
+ debian/barbican-common.postrm      | 14 ++++++++
+ debian/barbican-common.postrm.in   | 25 -------------
+ debian/barbican-common.prerm       | 15 --------
  debian/control                     |  1 -
- debian/rules                       | 62 ++----------------------------
- 10 files changed, 48 insertions(+), 177 deletions(-)
+ debian/rules                       | 58 ++----------------------------
+ 11 files changed, 48 insertions(+), 186 deletions(-)
  delete mode 100644 debian/barbican-api.config.in
  delete mode 100755 debian/barbican-api.postinst.in
  delete mode 100644 debian/barbican-common.config.in
@@ -30,6 +31,7 @@ Signed-off-by: Charles Short <charles.short@windriver.com>
  delete mode 100755 debian/barbican-common.postinst.in
  create mode 100644 debian/barbican-common.postrm
  delete mode 100755 debian/barbican-common.postrm.in
+ delete mode 100644 debian/barbican-common.prerm
 
 diff --git a/debian/barbican-api.config.in b/debian/barbican-api.config.in
 deleted file mode 100644
@@ -141,10 +143,10 @@ index 0000000..9cf6a4c
 +exit 0
 diff --git a/debian/barbican-common.postinst.in b/debian/barbican-common.postinst.in
 deleted file mode 100755
-index 3ba4702..0000000
+index 0afd5f4..0000000
 --- a/debian/barbican-common.postinst.in
 +++ /dev/null
-@@ -1,46 +0,0 @@
+@@ -1,44 +0,0 @@
 -#!/bin/sh
 -
 -set -e
@@ -162,10 +164,8 @@ index 3ba4702..0000000
 -	mkdir -p /var/lib/barbican/temp
 -	chown barbican:barbican /var/lib/barbican/temp
 -
--	pkgos_write_new_conf barbican api_audit_map.conf
 -	pkgos_write_new_conf barbican barbican-api-paste.ini
 -	pkgos_write_new_conf barbican barbican.conf
--	pkgos_write_new_conf barbican barbican-functional.conf
 -        if [ -r /etc/barbican/policy.json ] ; then
 -                mv /etc/barbican/policy.json /etc/barbican/disabled.policy.json.old
 -        fi
@@ -242,11 +242,32 @@ index 9365d52..0000000
 -#DEBHELPER#
 -
 -exit 0
+diff --git a/debian/barbican-common.prerm b/debian/barbican-common.prerm
+deleted file mode 100644
+index 4fd8c0d..0000000
+--- a/debian/barbican-common.prerm
++++ /dev/null
+@@ -1,15 +0,0 @@
+-#!/bin/sh
+-
+-set -e
+-
+-. /usr/share/debconf/confmodule
+-
+-db_get barbican/configure_db
+-if [ "$RET" = "true" ]; then
+-	. /usr/share/dbconfig-common/dpkg/prerm
+-	dbc_go barbican-common $@
+-fi
+-
+-#DEBHELPER#
+-
+-exit 0
 diff --git a/debian/control b/debian/control
-index ddf5b7f..7c9e1bb 100644
+index 46c5593..0da3340 100644
 --- a/debian/control
 +++ b/debian/control
-@@ -92,7 +92,6 @@ Package: barbican-common
+@@ -94,7 +94,6 @@ Package: barbican-common
  Architecture: all
  Depends:
   adduser,
@@ -255,12 +276,12 @@ index ddf5b7f..7c9e1bb 100644
   python3-barbican (= ${binary:Version}),
   ${misc:Depends},
 diff --git a/debian/rules b/debian/rules
-index e9d61a2..441cadb 100755
+index 00000e8..b3724a3 100755
 --- a/debian/rules
 +++ b/debian/rules
-@@ -9,21 +9,11 @@ override_dh_auto_clean:
+@@ -12,21 +12,11 @@ override_dh_auto_clean:
  	rm -f debian/*.init debian/*.service debian/*.upstart
- 	rm -rf build
+ 	rm -rf build .pybuild etc/barbican/barbican.conf
  	rm -rf barbican.sqlite debian/po debian/barbican-api.templates debian/barbican-common.templates
 -	rm -f debian/barbican-api.postinst debian/barbican-api.config debian/barbican-common.postinst debian/barbican-common.config debian/barbican-common.postrm
  	find $(CURDIR) -type f -iname '*.pyc' -delete || true
@@ -280,9 +301,9 @@ index e9d61a2..441cadb 100755
  override_dh_auto_test:
  	echo "Do nothing..."
  
-@@ -40,55 +30,9 @@ ifeq (,$(findstring nocheck, $(DEB_BUILD_OPTIONS)))
- 	# barbican.tests.queue.test_keystone_listener.WhenUsingNotificationTask.*
- 	pkgos-dh_auto_test --no-py2 'barbican\.tests\.(?!(.*common.test_utils\.WhenTestingAcceptEncodingGetter\.test_get_correct_fullname_for_class.*|.*common\.test_utils\.WhenTestingGenerateFullClassnameForInstance\.test_returns_qualified_name.*|.*plugin\.interface\.test_certificate_manager\.WhenTestingCertificateEventPluginManager\.test_get_plugin_by_name.*|.*plugin\.interface\.test_certificate_manager\.WhenTestingCertificatePluginManager\.test_get_plugin_by_ca_id.*|.*plugin\.interface\.test_certificate_manager\.WhenTestingCertificatePluginManager\.test_get_plugin_by_name.*|.*plugin\.interface\.test_certificate_manager\.WhenTestingCertificatePluginManager\.test_refresh_ca_list.*|.*plugin\.test_kmip\.WhenTestingKMIPSecretStore\.test_delete_secret_assert_called.*|.*plugin\.test_kmip\.WhenTestingKMIPSecretStore\.test_generate_asymmetric_key_assert_called.*|.*plugin\.test_kmip\.WhenTestingKMIPSecretStore\.test_generate_symmetric_key_assert_called.*|.*plugin\.test_kmip\.WhenTestingKMIPSecretStore\.test_get_secret_opaque.*|.*plugin\.test_kmip\.WhenTestingKMIPSecretStore\.test_get_secret_private_key.*|.*plugin\.test_kmip\.WhenTestingKMIPSecretStore\.test_get_secret_public_key.*|.*plugin\.test_kmip\.WhenTestingKMIPSecretStore\.test_get_secret_symmetric.*|.*plugin\.test_kmip\.WhenTestingKMIPSecretStore\.test_store_private_key_secret_assert_called.*|.*plugin\.test_kmip\.WhenTestingKMIPSecretStore\.test_store_symmetric_secret_assert_called.*|.*tasks\.test_keystone_consumer\.WhenUsingKeystoneEventConsumerProcessMethod\.test_existing_project_entities_cleanup_for_plain_secret.*|.*plugin\.test_kmip\.WhenTestingKMIPSecretStore\.test_credential.*|.*test_hacking\.HackingTestCase\.test_logging_with_tuple_argument.*|.*common\.test_validators\.WhenTestingSecretMetadataValidator\.test_should_validate_all_fields_and_make_key_lowercase.*|.*test_hacking\.HackingTestCase\.test_str_on_exception.*|.*test_hacking\.HackingTestCase\.test_str_on_multiple_exceptions.*|.*test_hacking\.HackingTestCase\.test_str_unicode_on_multiple_exceptions.*|.*test_hacking\.HackingTestCase\.test_unicode_on_exception.*|.*common\.test_validators\.WhenTestingSimpleCMCOrderValidator\.test_should_raise_with_unsigned_pkcs10_data.*|.*test_keystone_listener\.WhenUsingNotificationTask.*))'
+@@ -45,51 +35,9 @@ ifeq (,$(findstring nocheck, $(DEB_BUILD_OPTIONS)))
+ #	pkgos-dh_auto_test --no-py2 'barbican\.tests\.(?!tasks\.test_keystone_consumer\.WhenUsingKeystoneEventConsumer\.test_.*)'
+ 	pkgos-dh_auto_test --no-py2 --serial 'barbican\.tests\..*'
  endif
 -
 -	# Generate the barbican.conf config using installed python-barbican files.
@@ -298,21 +319,18 @@ index e9d61a2..441cadb 100755
 -		--namespace barbican.plugin.secret_store \
 -		--namespace barbican.plugin.secret_store.kmip \
 -		--namespace barbican.plugin.secret_store.vault \
--		--namespace barbican.certificate.plugin \
--		--namespace barbican.certificate.plugin.snakeoil \
--		--namespace barbican.common.config \
+-		--namespace cotyledon \
 -		--namespace keystonemiddleware.audit \
 -		--namespace keystonemiddleware.auth_token \
+-		--namespace oslo.db \
 -		--namespace oslo.log \
 -		--namespace oslo.messaging \
 -		--namespace oslo.middleware.cors \
 -		--namespace oslo.middleware.healthcheck \
 -		--namespace oslo.middleware.http_proxy_to_wsgi \
+-		--namespace oslo.reports \
 -		--namespace oslo.policy \
--		--namespace oslo.service.periodic_task \
--		--namespace oslo.service.service \
--		--namespace oslo.service.sslutils \
--		--namespace oslo.service.wsgi
+-		--namespace oslo.versionedobjects
 -
 -	pkgos-readd-keystone-authtoken-missing-options $(CURDIR)/debian/barbican-common/usr/share/barbican-common/barbican.conf keystone_authtoken barbican
 -
@@ -320,7 +338,6 @@ index e9d61a2..441cadb 100755
 -	mkdir -p $(CURDIR)/debian/barbican-common/etc/barbican/policy.d
 -	PYTHONPATH=$(CURDIR)/debian/tmp/usr/lib/python3/dist-packages oslopolicy-sample-generator \
 -		--output-file $(CURDIR)/debian/barbican-common/etc/barbican/policy.d/00_default_policy.yaml \
--		--format yaml \
 -		--namespace barbican
 -
 -	# Comment out deprecated policies, otherwise, the policy doesn't work
