@@ -1,0 +1,43 @@
+From 666c6586f55dc3bfc0d38837fd17fd4917b1ba7c Mon Sep 17 00:00:00 2001
+From: Sai Lakshmi Teja Vanka <SaiLakshmiTeja.Vanka@windriver.com>
+Date: Wed, 9 Dec 2026 02:16:50 -0500
+Subject: [PATCH] Re-wrap project KEKs stored as ASCII text
+
+barbican-manage simple_crypto rewrap_pkek passes kek_data.plugin_meta
+to MultiFernet.rotate(), which only accepts bytes. StarlingX stores
+plugin_meta as ASCII text (patch 0001), so every project KEK fails
+with "TypeError: token must be bytes". The command catches the error
+per KEK, prints it and still exits 0, so nothing is re-wrapped.
+
+Encode plugin_meta before rotating it and store the rotated token as
+text again, the format patch 0001 writes.
+
+Signed-off-by: Sai Lakshmi Teja Vanka <SaiLakshmiTeja.Vanka@windriver.com>
+---
+ barbican/cmd/simple_crypto.py | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/barbican/cmd/simple_crypto.py b/barbican/cmd/simple_crypto.py
+index 05e0d02..e0182b1 100644
+--- a/barbican/cmd/simple_crypto.py
++++ b/barbican/cmd/simple_crypto.py
+@@ -90,6 +90,10 @@ class SimpleCryptoKEKRewrap(kek_rewrap.BaseKEKRewrap):
+     def rewrap_kek(self, project, kek):
+         with self.db_session.begin():
+             encrypted_pkek = kek.plugin_meta
++            # plugin_meta is stored as ASCII text (see "Store secret data in
++            # ascii format in DB"), but Fernet works on bytes.
++            if isinstance(encrypted_pkek, str):
++                encrypted_pkek = encrypted_pkek.encode('utf-8')
+ 
+             if self.dry_run:
+                 print("Would have rotated PKEK {}".format(kek.kek_label))
+@@ -99,4 +103,4 @@ class SimpleCryptoKEKRewrap(kek_rewrap.BaseKEKRewrap):
+                 [fernet.Fernet(mkek) for mkek in self.master_keys]
+             )
+             rotated_pkek = encryptor.rotate(encrypted_pkek)
+-            kek.plugin_meta = rotated_pkek
++            kek.plugin_meta = rotated_pkek.decode('utf-8')
+-- 
+2.43.0
+

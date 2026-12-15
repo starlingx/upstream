@@ -1,8 +1,8 @@
 ---
 debname: barbican
-debver: 20.0.0-3
-archive: https://snapshot.debian.org/archive/debian/20261116T082553Z/pool/main/b/barbican/
-dsc_sha256: eebf3a06b111a0590e3a0047ab623de33d9384bb7195774d9e0c90b53f6bb97a
+debver: 23.0.0-2
+archive: https://snapshot.debian.org/archive/debian/20261001T142720Z/pool/main/b/barbican/
+dsc_sha256: d8c0b904ea60728415c6ff70a70fd4d1ebe2ba80ba1f00da52ea1ce285802ddf
 revision:
   dist: $STX_DIST
   GITREVCOUNT:
