@@ -1,0 +1,137 @@
+From e5d01ae067802f35894582a039211a754925f085 Mon Sep 17 00:00:00 2001
+From: "Harshit.pandey" <Harshit.pandey@windriver.com>
+Date: Tue, 17 Nov 2026 00:29:00 -0500
+Subject: [PATCH] Make barbican-api unit SM managed
+
+Service Manager owns the barbican-api lifecycle through the
+sysd-service plugin. Ship a unit in /etc/systemd/system that
+reproduces the former barbican-api OCF agent (gunicorn as
+barbican:barbican, PID file, CPU weight, direct log file, validate,
+SIGKILL of leftover masters on stop), with Restart=no and no [Install]
+section, and drop barbican-api.service.in and the SysV init script.
+---
+ debian/barbican-api.init.in         | 22 -----------------
+ debian/barbican-api.service.in      | 19 ---------------
+ debian/rules                        |  7 ++++++
+ debian/systemd/barbican-api.service | 37 +++++++++++++++++++++++++++++
+ 4 files changed, 44 insertions(+), 41 deletions(-)
+ delete mode 100644 debian/barbican-api.init.in
+ delete mode 100644 debian/barbican-api.service.in
+ create mode 100644 debian/systemd/barbican-api.service
+
+diff --git a/debian/barbican-api.init.in b/debian/barbican-api.init.in
+deleted file mode 100644
+index 77d76ab..0000000
+--- a/debian/barbican-api.init.in
++++ /dev/null
+@@ -1,22 +0,0 @@
+-#!/bin/sh
+-### BEGIN INIT INFO
+-# Provides:          barbican-api
+-# Required-Start:    $network $local_fs $remote_fs $syslog
+-# Required-Stop:     $remote_fs
+-# Should-Start:      postgresql mysql keystone rabbitmq-server ntp frr
+-# Should-Stop:       postgresql mysql keystone rabbitmq-server ntp frr
+-# Default-Start:     2 3 4 5
+-# Default-Stop:      0 1 6
+-# Short-Description: Barbican API daemon
+-# Description:       The Barbican project provides services for storing
+-#                    and retrieving sensitive client information such as
+-#                    encryption keys. This is the API daemon.
+-### END INIT INFO
+-
+-# Author: Thomas Goirand <zigo@debian.org>
+-DESC="OpenStack Barbican API (barbican-api)"
+-PROJECT_NAME=barbican
+-NAME=${PROJECT_NAME}-api
+-UWSGI_PORT=9311
+-UWSGI_INI_PATH=/etc/barbican/barbican-api-uwsgi.ini
+-UWSGI_INI_APP=/usr/bin/barbican-wsgi-api
+diff --git a/debian/barbican-api.service.in b/debian/barbican-api.service.in
+deleted file mode 100644
+index 197a281..0000000
+--- a/debian/barbican-api.service.in
++++ /dev/null
+@@ -1,19 +0,0 @@
+-[Unit]
+-Description=Openstack Barbican API server
+-After=syslog.target network.target
+-Before=httpd.service
+-
+-[Service]
+-PIDFile=/run/barbican/pid
+-User=barbican
+-Group=barbican
+-RuntimeDirectory=barbican
+-RuntimeDirectoryMode=770
+-ExecStart=/usr/bin/gunicorn --pid /run/barbican/pid -c /etc/barbican/gunicorn-config.py --paste /etc/barbican/barbican-api-paste.ini
+-ExecReload=/usr/bin/kill -s HUP $MAINPID
+-ExecStop=/usr/bin/kill -s TERM $MAINPID
+-StandardError=syslog
+-Restart=on-failure
+-
+-[Install]
+-WantedBy=multi-user.target
+diff --git a/debian/rules b/debian/rules
+index 441cadb..b494620 100755
+--- a/debian/rules
++++ b/debian/rules
+@@ -48,5 +48,12 @@ ifeq (,$(findstring nodoc, $(DEB_BUILD_OPTIONS)))
+ 	dh_sphinxdoc
+ endif
+ 
++# StarlingX: barbican-api is managed by Service Manager (sysd-service
++# plugin). Ship the unit as a plain file in /etc/systemd/system so that
++# debhelper does not add maintainer-script enable/start/stop snippets.
++execute_after_dh_install:
++	install -D -m 0644 debian/systemd/barbican-api.service \
++		debian/barbican-api/etc/systemd/system/barbican-api.service
++
+ override_dh_python3:
+ 	dh_python3 --shebang=/usr/bin/python3
+diff --git a/debian/systemd/barbican-api.service b/debian/systemd/barbican-api.service
+new file mode 100644
+index 0000000..1afbead
+--- /dev/null
++++ b/debian/systemd/barbican-api.service
+@@ -0,0 +1,37 @@
++[Unit]
++Description=OpenStack Key Management API Service (openstack-barbican-api)
++After=syslog.target network-online.target postgresql.service rabbitmq-server.service
++# OCF: systemd-run --collect
++CollectMode=inactive-or-failed
++# OCF validate: the configuration file must exist
++AssertPathExists=/etc/barbican/barbican.conf
++
++[Service]
++# Managed by Service Manager (SM) through the sysd-service plugin. The
++# settings below reproduce the former barbican-api OCF agent, which
++# started gunicorn as a transient unit with systemd-run.
++Type=simple
++User=barbican
++Group=barbican
++PIDFile=/run/barbican/pid
++RuntimeDirectory=barbican
++RuntimeDirectoryMode=0770
++# OCF: -p CPUShares=512 (cgroup v2 equivalent)
++CPUWeight=50
++# OCF: chmod 640 of the log file. Done before ExecStart (systemd has
++# already opened the file), so start is not delayed by an ExecStartPost.
++ExecStartPre=+/bin/chmod 640 /var/log/barbican/barbican-api.log
++ExecStart=/usr/bin/gunicorn --pid /run/barbican/pid --config /etc/barbican/gunicorn-config.py --paste /etc/barbican/barbican-api-paste.ini
++# OCF confirm_stop: SIGKILL any leftover gunicorn master after stop
++ExecStopPost=-+/usr/bin/pkill -KILL -f gunicorn.*master.*barbican-api
++StandardOutput=append:/var/log/barbican/barbican-api.log
++StandardError=append:/var/log/barbican/barbican-api.log
++# KillMode is left at the default (control-group), the same as the
++# transient unit the OCF agent created with systemd-run: stop sends
++# SIGTERM to all processes of the unit and SIGKILL after TimeoutStopSec.
++# SM owns restart and failover
++Restart=no
++# Below the SM enable/disable action timeouts (20s). OCF stop waited
++# 15s after SIGTERM before SIGKILL.
++TimeoutStartSec=15
++TimeoutStopSec=15
+-- 
+2.43.0
+
