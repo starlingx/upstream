@@ -1,25 +1,29 @@
-From 93580b6d5a5abe753b17803bf2618275f24668ec Mon Sep 17 00:00:00 2001
+From 7d96849757a43e81cc093c1f9ed593dec566e167 Mon Sep 17 00:00:00 2001
 From: "Harshit.pandey" <Harshit.pandey@windriver.com>
 Date: Sun, 22 Nov 2026 23:55:45 -0500
 Subject: [PATCH] Make barbican units SM managed
 
-Service Manager owns the barbican-api and barbican-worker lifecycle
-through the sysd-service plugin. Ship their units in
-/etc/systemd/system with Restart=no and no [Install] section, set up
-to reproduce the former OCF agents, and drop the Debian service and
-SysV init files they replace.
+Service Manager owns the barbican-api, barbican-worker and
+barbican-keystone-listener lifecycle through the sysd-service plugin.
+Ship their units in /etc/systemd/system with Restart=no and no
+[Install] section, set up to reproduce the former OCF agents, and drop
+the Debian service and SysV init files they replace.
 ---
- debian/barbican-api.init.in            | 22 ---------------
- debian/barbican-api.service.in         | 19 -------------
- debian/barbican-worker.init.in         | 21 --------------
- debian/rules                           | 10 +++++++
- debian/systemd/barbican-api.service    | 37 ++++++++++++++++++++++++
- debian/systemd/barbican-worker.service | 39 ++++++++++++++++++++++++++
- 6 files changed, 86 insertions(+), 62 deletions(-)
+ debian/barbican-api.init.in                   | 22 -----------
+ debian/barbican-api.service.in                | 19 ---------
+ debian/barbican-keystone-listener.init.in     | 21 ----------
+ debian/barbican-worker.init.in                | 21 ----------
+ debian/rules                                  | 12 ++++++
+ debian/systemd/barbican-api.service           | 37 ++++++++++++++++++
+ .../barbican-keystone-listener.service        | 39 +++++++++++++++++++
+ debian/systemd/barbican-worker.service        | 39 +++++++++++++++++++
+ 8 files changed, 127 insertions(+), 83 deletions(-)
  delete mode 100644 debian/barbican-api.init.in
  delete mode 100644 debian/barbican-api.service.in
+ delete mode 100644 debian/barbican-keystone-listener.init.in
  delete mode 100644 debian/barbican-worker.init.in
  create mode 100644 debian/systemd/barbican-api.service
+ create mode 100644 debian/systemd/barbican-keystone-listener.service
  create mode 100644 debian/systemd/barbican-worker.service
 
 diff --git a/debian/barbican-api.init.in b/debian/barbican-api.init.in
@@ -75,6 +79,33 @@ index 197a281..0000000
 -
 -[Install]
 -WantedBy=multi-user.target
+diff --git a/debian/barbican-keystone-listener.init.in b/debian/barbican-keystone-listener.init.in
+deleted file mode 100644
+index 2dbfe47..0000000
+--- a/debian/barbican-keystone-listener.init.in
++++ /dev/null
+@@ -1,21 +0,0 @@
+-#!/bin/sh
+-### BEGIN INIT INFO
+-# Provides:          barbican-keystone-listener
+-# Required-Start:    $network $local_fs $remote_fs $syslog
+-# Required-Stop:     $remote_fs
+-# Should-Start:      postgresql mysql keystone rabbitmq-server chrony frr
+-# Should-Stop:       postgresql mysql keystone rabbitmq-server chrony frr
+-# Default-Start:     2 3 4 5
+-# Default-Stop:      0 1 6
+-# Short-Description: Barbican Keystone Event Listener
+-# Description:       The Barbican project provides services for storing
+-#                    and retrieving sensitive client information such as
+-#                    encryption keys. This is the Keystone Listener daemon.
+-### END INIT INFO
+-
+-# Author: Thomas Goirand <zigo@debian.org>
+-DESC="OpenStack Barbican Keystone Event Listener (barbican-keystone-listener)"
+-PROJECT_NAME=barbican
+-NAME=${PROJECT_NAME}-keystone-listener
+-NO_OPENSTACK_CONFIG_FILE_DAEMON_ARG=yes
+-export OS_OSLO_MESSAGING_RABBIT__PROCESSNAME=barbican-keystone-listener
 diff --git a/debian/barbican-worker.init.in b/debian/barbican-worker.init.in
 deleted file mode 100644
 index bb53195..0000000
@@ -103,22 +134,24 @@ index bb53195..0000000
 -NO_OPENSTACK_CONFIG_FILE_DAEMON_ARG=yes
 -export OS_OSLO_MESSAGING_RABBIT__PROCESSNAME=barbican-worker
 diff --git a/debian/rules b/debian/rules
-index 441cadb..c29e8bd 100755
+index 441cadb..50fed75 100755
 --- a/debian/rules
 +++ b/debian/rules
-@@ -48,5 +48,15 @@ ifeq (,$(findstring nodoc, $(DEB_BUILD_OPTIONS)))
+@@ -48,5 +48,17 @@ ifeq (,$(findstring nodoc, $(DEB_BUILD_OPTIONS)))
  	dh_sphinxdoc
  endif
  
-+# StarlingX: barbican-api and barbican-worker are managed by Service
-+# Manager (sysd-service plugin). Ship the units as plain files in
-+# /etc/systemd/system so that debhelper does not add maintainer-script
-+# enable/start/stop snippets.
++# StarlingX: barbican-api, barbican-worker and barbican-keystone-listener
++# are managed by Service Manager (sysd-service plugin). Ship the units as
++# plain files in /etc/systemd/system so that debhelper does not add
++# maintainer-script enable/start/stop snippets.
 +execute_after_dh_install:
 +	install -D -m 0644 debian/systemd/barbican-api.service \
 +		debian/barbican-api/etc/systemd/system/barbican-api.service
 +	install -D -m 0644 debian/systemd/barbican-worker.service \
 +		debian/barbican-worker/etc/systemd/system/barbican-worker.service
++	install -D -m 0644 debian/systemd/barbican-keystone-listener.service \
++		debian/barbican-keystone-listener/etc/systemd/system/barbican-keystone-listener.service
 +
  override_dh_python3:
  	dh_python3 --shebang=/usr/bin/python3
@@ -163,6 +196,51 @@ index 0000000..1afbead
 +Restart=no
 +# Below the SM enable/disable action timeouts (20s). OCF stop waited
 +# 15s after SIGTERM before SIGKILL.
++TimeoutStartSec=15
++TimeoutStopSec=15
+diff --git a/debian/systemd/barbican-keystone-listener.service b/debian/systemd/barbican-keystone-listener.service
+new file mode 100644
+index 0000000..84306eb
+--- /dev/null
++++ b/debian/systemd/barbican-keystone-listener.service
+@@ -0,0 +1,39 @@
++[Unit]
++Description=OpenStack Key Manager Keystone Listener (barbican-keystone-listener)
++After=syslog.target network-online.target postgresql.service rabbitmq-server.service
++# OCF: nothing is left behind after a stop or a failure
++CollectMode=inactive-or-failed
++
++[Service]
++# Managed by Service Manager (SM) through the sysd-service plugin. The
++# settings below reproduce the former barbican-keystone-listener OCF
++# agent, which ran barbican-keystone-listener as root from SM, with SM's
++# nice, open files limit and locale.
++Type=exec
++User=root
++Group=root
++# OCF: the agent did not renice. SM sets its own priority to -1 with
++# setpriority() and the OCF-started listener inherited it.
++Nice=-1
++LimitNOFILE=1024
++Environment=LC_ALL=C
++# OCF: the listener ran in sm.service (CPUShares=512, cgroup v2 equivalent)
++CPUWeight=50
++# OCF validate: the binary must exist
++ExecStartPre=/usr/bin/test -x /usr/bin/barbican-keystone-listener
++ExecStart=/usr/bin/barbican-keystone-listener
++# OCF: PID file used by SM for process-death detection
++ExecStartPost=/bin/sh -c 'echo $MAINPID > /var/run/resource-agents/barbican-keystone-listener.pid'
++ExecStopPost=/bin/rm -f /var/run/resource-agents/barbican-keystone-listener.pid
++# OCF: output discarded
++StandardOutput=null
++StandardError=null
++# OCF stop: SIGTERM to the listener, SIGKILL after 15s. mixed sends SIGTERM
++# to the main process only and SIGKILL to any process left in the unit
++# after the timeout, which is the same sequence.
++KillMode=mixed
++# SM owns restart and failover
++Restart=no
++# Below the SM enable/disable action timeouts (20s)
 +TimeoutStartSec=15
 +TimeoutStopSec=15
 diff --git a/debian/systemd/barbican-worker.service b/debian/systemd/barbican-worker.service
