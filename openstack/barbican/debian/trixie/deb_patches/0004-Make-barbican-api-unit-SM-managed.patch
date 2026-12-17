@@ -1,4 +1,4 @@
-From 7d96849757a43e81cc093c1f9ed593dec566e167 Mon Sep 17 00:00:00 2001
+From d340921b8999be90399e1c4ed17092d49500ac42 Mon Sep 17 00:00:00 2001
 From: "Harshit.pandey" <Harshit.pandey@windriver.com>
 Date: Sun, 22 Nov 2026 23:55:45 -0500
 Subject: [PATCH] Make barbican units SM managed
@@ -9,15 +9,15 @@ Ship their units in /etc/systemd/system with Restart=no and no
 [Install] section, set up to reproduce the former OCF agents, and drop
 the Debian service and SysV init files they replace.
 ---
- debian/barbican-api.init.in                   | 22 -----------
+ debian/barbican-api.init.in                   | 23 -----------
  debian/barbican-api.service.in                | 19 ---------
- debian/barbican-keystone-listener.init.in     | 21 ----------
- debian/barbican-worker.init.in                | 21 ----------
+ debian/barbican-keystone-listener.init.in     | 23 -----------
+ debian/barbican-worker.init.in                | 23 -----------
  debian/rules                                  | 12 ++++++
  debian/systemd/barbican-api.service           | 37 ++++++++++++++++++
  .../barbican-keystone-listener.service        | 39 +++++++++++++++++++
  debian/systemd/barbican-worker.service        | 39 +++++++++++++++++++
- 8 files changed, 127 insertions(+), 83 deletions(-)
+ 8 files changed, 127 insertions(+), 88 deletions(-)
  delete mode 100644 debian/barbican-api.init.in
  delete mode 100644 debian/barbican-api.service.in
  delete mode 100644 debian/barbican-keystone-listener.init.in
@@ -28,10 +28,10 @@ the Debian service and SysV init files they replace.
 
 diff --git a/debian/barbican-api.init.in b/debian/barbican-api.init.in
 deleted file mode 100644
-index 77d76ab..0000000
+index daf7231..0000000
 --- a/debian/barbican-api.init.in
 +++ /dev/null
-@@ -1,22 +0,0 @@
+@@ -1,23 +0,0 @@
 -#!/bin/sh
 -### BEGIN INIT INFO
 -# Provides:          barbican-api
@@ -53,7 +53,8 @@ index 77d76ab..0000000
 -NAME=${PROJECT_NAME}-api
 -UWSGI_PORT=9311
 -UWSGI_INI_PATH=/etc/barbican/barbican-api-uwsgi.ini
--UWSGI_INI_APP=/usr/bin/barbican-wsgi-api
+-UWSGI_INI_APP=/usr/lib/python3/dist-packages/barbican/wsgi/api.py
+-SYSTEMD_TYPE=notify
 diff --git a/debian/barbican-api.service.in b/debian/barbican-api.service.in
 deleted file mode 100644
 index 197a281..0000000
@@ -81,10 +82,10 @@ index 197a281..0000000
 -WantedBy=multi-user.target
 diff --git a/debian/barbican-keystone-listener.init.in b/debian/barbican-keystone-listener.init.in
 deleted file mode 100644
-index 2dbfe47..0000000
+index 81a9f41..0000000
 --- a/debian/barbican-keystone-listener.init.in
 +++ /dev/null
-@@ -1,21 +0,0 @@
+@@ -1,23 +0,0 @@
 -#!/bin/sh
 -### BEGIN INIT INFO
 -# Provides:          barbican-keystone-listener
@@ -106,12 +107,14 @@ index 2dbfe47..0000000
 -NAME=${PROJECT_NAME}-keystone-listener
 -NO_OPENSTACK_CONFIG_FILE_DAEMON_ARG=yes
 -export OS_OSLO_MESSAGING_RABBIT__PROCESSNAME=barbican-keystone-listener
+-SYSTEMD_TYPE=notify
+-SYSTEMD_NOTIFY_ACCESS=all
 diff --git a/debian/barbican-worker.init.in b/debian/barbican-worker.init.in
 deleted file mode 100644
-index bb53195..0000000
+index 7e7b548..0000000
 --- a/debian/barbican-worker.init.in
 +++ /dev/null
-@@ -1,21 +0,0 @@
+@@ -1,23 +0,0 @@
 -#!/bin/sh
 -### BEGIN INIT INFO
 -# Provides:          barbican-worker
@@ -133,11 +136,13 @@ index bb53195..0000000
 -NAME=${PROJECT_NAME}-worker
 -NO_OPENSTACK_CONFIG_FILE_DAEMON_ARG=yes
 -export OS_OSLO_MESSAGING_RABBIT__PROCESSNAME=barbican-worker
+-SYSTEMD_TYPE=notify
+-SYSTEMD_NOTIFY_ACCESS=all
 diff --git a/debian/rules b/debian/rules
-index 441cadb..50fed75 100755
+index b3724a3..4fb17ee 100755
 --- a/debian/rules
 +++ b/debian/rules
-@@ -48,5 +48,17 @@ ifeq (,$(findstring nodoc, $(DEB_BUILD_OPTIONS)))
+@@ -53,5 +53,17 @@ ifeq (,$(findstring nodoc, $(DEB_BUILD_OPTIONS)))
  	dh_sphinxdoc
  endif
  
@@ -288,6 +293,3 @@ index 0000000..fee58e6
 +# Below the SM enable/disable action timeouts (20s)
 +TimeoutStartSec=15
 +TimeoutStopSec=15
--- 
-2.43.0
-
